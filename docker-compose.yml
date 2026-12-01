@@ -1,0 +1,17 @@
+services:
+  yt-filter:
+    build: .
+    container_name: yt-filter
+    restart: unless-stopped
+    network_mode: host
+    mem_limit: 300m
+    environment:
+      STORE: /data/store.json
+    volumes:
+      - ./data:/data
+    # upstream_cert=false: выпускаем сертификат только на имя из запроса, иначе
+    # mitmproxy скопирует туда все имена из сертификата Google, и ограничение CA его не пропустит
+    command: >
+      mitmdump --mode socks5@127.0.0.1:10808
+      --set confdir=/data/conf --set upstream_cert=false
+      --set flow_detail=0 -s /app/addon.py
